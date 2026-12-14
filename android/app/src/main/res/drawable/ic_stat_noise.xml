@@ -1,0 +1,6 @@
+<!-- Status bar icon: a scatter of dots, like the launcher's blue noise. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M4,3h3v3h-3zM12,2h3v3h-3zM18,5h3v3h-3zM8,8h3v3h-3zM2,11h3v3h-3zM15,10h3v3h-3zM10,15h3v3h-3zM19,14h3v3h-3zM4,18h3v3h-3zM14,19h3v3h-3z" />
+</vector>
