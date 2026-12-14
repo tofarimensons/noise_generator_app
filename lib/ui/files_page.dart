@@ -103,20 +103,13 @@ class _FilesPageState extends State<FilesPage> {
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: c,
         builder: (context, _) {
-          final theme = Theme.of(context);
           final ticked = _ticked;
           return ListView(
             key: const PageStorageKey('files'),
             padding: const EdgeInsets.only(bottom: 24),
             children: [
               const SectionTitle('Export'),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Text(
-                  'Save the ticked noises to a file, to back them up or move them to another phone.',
-                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                ),
-              ),
+              const HelpText('Save the ticked noises to a file, to back them up or move them to another phone.'),
               for (final name in c.presets.keys)
                 CheckboxListTile(
                   key: ValueKey('export-$name'),
@@ -134,13 +127,7 @@ class _FilesPageState extends State<FilesPage> {
                 ),
               ),
               const SectionTitle('Import'),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Text(
-                  'Add the noises from an exported file. Names already in use get a number, like "Rain (2)".',
-                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                ),
-              ),
+              const HelpText('Add the noises from an exported file. Names already in use get a number, like "Rain (2)".'),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                 child: OutlinedButton.icon(

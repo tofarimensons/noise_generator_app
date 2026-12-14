@@ -48,6 +48,9 @@ class AppController extends ChangeNotifier {
   /// Saved noise applied or saved last; [settings] may have changed since.
   String? activePreset;
 
+  /// Id of the visualiser's colour palette; the UI maps it to colours.
+  String palette = 'oil';
+
   bool playing = false;
   int sampleRate = 48000;
 
@@ -77,6 +80,7 @@ class AppController extends ChangeNotifier {
       };
       final active = j['active'] as String?;
       activePreset = presets.containsKey(active) ? active : null;
+      palette = j['palette'] as String? ?? palette;
     } catch (e) {
       debugPrint('saved state ignored: $e');
       presets = colourPresets();
@@ -162,6 +166,12 @@ class AppController extends ChangeNotifier {
     if (!_firstLoop.isCompleted) _firstLoop.complete();
   }
 
+  void setPalette(String id) {
+    if (id == palette) return;
+    palette = id;
+    _changed(title);
+  }
+
   // --- Saved noises -------------------------------------------------------------
 
   /// Whether [settings] differ from the active saved noise.
@@ -236,6 +246,7 @@ class AppController extends ChangeNotifier {
           for (final e in presets.entries) {'name': e.key, 'settings': e.value.toJson()},
         ],
         'active': activePreset,
+        'palette': palette,
       };
 
   void _scheduleSave() {

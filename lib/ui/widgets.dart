@@ -1,65 +1,52 @@
 import 'package:flutter/material.dart';
 
-// SectionTitle, LabeledSlider and NameDialog are copied from led_music_ble_app.
+import 'theme.dart';
 
+// NameDialog is copied from led_music_ble_app.
+
+/// Section heading in spaced small capitals between a brass rivet and a
+/// bronze rule.
 class SectionTitle extends StatelessWidget {
   final String text;
   const SectionTitle(this.text, {super.key});
 
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
-        child: Text(text, style: Theme.of(context).textTheme.titleMedium),
-      );
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 24, 16, 10),
+      child: Row(
+        children: [
+          Container(width: 6, height: 6, color: brass),
+          const SizedBox(width: 10),
+          Text(
+            text.toUpperCase(),
+            style: theme.textTheme.labelLarge?.copyWith(color: brass, letterSpacing: 2.5),
+          ),
+          const SizedBox(width: 12),
+          const Expanded(child: Divider(color: dirtyBronze)),
+        ],
+      ),
+    );
+  }
 }
 
-/// Labelled slider with the current value and a one-line explanation.
-class LabeledSlider extends StatelessWidget {
-  final String label;
-  final String valueText;
-  final String? help;
-  final double value;
-  final double min;
-  final double max;
-  final int? divisions;
-  final ValueChanged<double> onChanged;
-
-  const LabeledSlider({
-    super.key,
-    required this.label,
-    required this.valueText,
-    required this.value,
-    required this.min,
-    required this.max,
-    required this.onChanged,
-    this.divisions,
-    this.help,
-  });
+/// Small explanatory text under a section title.
+class HelpText extends StatelessWidget {
+  final String text;
+  const HelpText(this.text, {super.key});
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(child: Text(label, style: theme.textTheme.bodyLarge)),
-              Text(valueText, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.primary)),
-            ],
-          ),
-          if (help != null)
-            Text(help!, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-          Slider(
-            value: value.clamp(min, max),
-            min: min,
-            max: max,
-            divisions: divisions,
-            onChanged: onChanged,
-          ),
-        ],
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Text(
+        text,
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+          fontStyle: FontStyle.italic,
+        ),
       ),
     );
   }

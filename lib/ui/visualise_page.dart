@@ -13,8 +13,8 @@ typedef ShaderLoader = Future<ui.FragmentProgram> Function();
 Future<ui.FragmentProgram> loadSpillShader() => ui.FragmentProgram.fromAsset('shaders/spill.frag');
 
 /// The noise as a picture: noise-driven pixels with a flowing gasoline-spill
-/// rainbow where values are high. Tap to pause sound and picture (it turns
-/// golden-brown monochrome); tap again to resume. Runs only while visible,
+/// palette where values are high. Tap to pause sound and picture (it turns
+/// brass monochrome); tap again to resume. Runs only while visible,
 /// in the foreground and playing, at up to 30 frames per second.
 class VisualisePage extends StatefulWidget {
   final AppController c;
@@ -172,11 +172,12 @@ class _VisualisePageState extends State<VisualisePage> with SingleTickerProvider
           final mono = !_running;
           final shader = _shader;
           final image = _image;
+          final palette = SpillPalette.byId(c.palette);
           return CustomPaint(
             size: constraints.biggest,
             painter: shader != null && image != null
-                ? _ShaderPainter(shader, image, _field!, _time, mono)
-                : _CellPainter(_field!, _time, mono),
+                ? _ShaderPainter(shader, image, _field!, _time, mono, palette)
+                : _CellPainter(_field!, _time, mono, palette),
           );
         }),
       );
@@ -188,8 +189,9 @@ class _ShaderPainter extends CustomPainter {
   final PixelField field;
   final double time;
   final bool mono;
+  final SpillPalette palette;
 
-  _ShaderPainter(this.shader, this.image, this.field, this.time, this.mono);
+  _ShaderPainter(this.shader, this.image, this.field, this.time, this.mono, this.palette);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -206,6 +208,9 @@ class _ShaderPainter extends CustomPainter {
       f(c.g);
       f(c.b);
     }
+    for (final v in [palette.a, palette.b, palette.c, palette.d]) {
+      v.forEach(f);
+    }
     shader.setImageSampler(0, image);
     canvas.drawRect(Offset.zero & size, Paint()..shader = shader);
   }
@@ -219,8 +224,9 @@ class _CellPainter extends CustomPainter {
   final PixelField field;
   final double time;
   final bool mono;
+  final SpillPalette palette;
 
-  _CellPainter(this.field, this.time, this.mono);
+  _CellPainter(this.field, this.time, this.mono, this.palette);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -231,7 +237,7 @@ class _CellPainter extends CustomPainter {
       for (var x = 0; x < field.width; x++) {
         final v = field.values[y * field.width + x];
         final cx = (x + 0.5) / field.width, cy = (y + 0.5) / field.height;
-        final oil = mono ? Colors.black : spillColor(cx * aspect, cy, time);
+        final oil = mono ? Colors.black : spillColor(cx * aspect, cy, time, palette);
         paint.color = pixelColor(v, oil, mono: mono);
         canvas.drawRect(Rect.fromLTWH(x * cw, y * chh, cw + 0.5, chh + 0.5), paint);
       }

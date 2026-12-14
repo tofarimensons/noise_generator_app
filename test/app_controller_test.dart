@@ -175,6 +175,18 @@ void main() {
       expect(d.activePreset, 'Night');
       expect(d.presets.containsKey('Violet'), isFalse);
     });
+
+    test('palette defaults to oil and survives a restart', () async {
+      final c = await make();
+      expect(c.palette, 'oil');
+      var notified = 0;
+      c.addListener(() => notified++);
+      c.setPalette('ember');
+      expect(notified, 1);
+      await c.save();
+      final saved = (await SharedPreferences.getInstance()).getString('state')!;
+      expect((await make({'state': saved})).palette, 'ember');
+    });
   });
 
   test('NoiseAlgorithm default is True random', () async {

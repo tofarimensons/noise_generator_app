@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Window colour from launch until Flutter draws (theme.dart brownBlack). -->
+    <color name="brown_black">#FF14100C</color>
+</resources>

@@ -3,27 +3,33 @@
 An Android noise generator that's easy on the battery, with a visual mode
 that turns the noise into a moving gasoline-spill picture.
 
-- **Sound tab:** shape the noise with a centre **frequency**, a **window**
-  around it, and 8 vertical sliders that cut parts of that window (1 = lowest,
-  8 = highest). Pick a generator **algorithm**: True random, Gaussian, Perlin,
-  Value, Blue or Velvet. Tick **Multi** for two independent noises, one per
-  ear. Save what you like as named noises, then update, rename or delete them.
-  The classic colours (White, Pink, Brown, Blue, Violet, Grey) come as
-  starting noises.
-- **Visualise tab:** the playing noise drawn as pixels, with an oily rainbow
-  showing through where values are high. The tab bar flows through the same
-  colours. Tap to pause sound and picture (everything turns golden brown); tap
-  again to resume.
+- **Sound tab:** shape the noise with 8 vertical sliders that cut parts of
+  the sound (lowest on the left, highest on the right) and one **frequency
+  window** slider whose two thumbs set its low and high end. No numbers: the
+  slider positions are the settings. Save what you like as named noises,
+  then update, rename or delete them. The classic colours (White, Pink,
+  Brown, Blue, Violet, Grey) come as starting noises.
+- **Visualise tab:** the playing noise drawn as pixels over the whole screen
+  above the tab bar, with a flowing palette showing through where values are
+  high. The tab bar flows through the same colours. Tap to pause sound and
+  picture (everything turns brass monochrome); tap again to resume.
 - **Files tab:** export the noises you tick to a JSON file, and import them
   again on this or another phone.
+- **Settings tab:** the generator **algorithm** (True random, Gaussian,
+  Perlin, Value, Blue or Velvet) and **Mono / Stereo** (two independent
+  noises, one per ear), both saved with each noise; and the visualiser's
+  **palette** (Oil, Brass, Ember, Verdigris, Copper, Aurora).
 - Keeps playing with the screen off. A notification offers play/pause.
   Playback pauses for calls and when headphones or a Bluetooth speaker
   disconnect.
 
 Android 8.0 (API 26) or newer. Other platforms aren't supported.
 
-The look and the project layout follow the LED Music app
-(`led_control_esp32/phone_app/led_music_ble_app`).
+The project layout follows the LED Music app
+(`led_control_esp32/phone_app/led_music_ble_app`). The look is dark academia /
+steampunk: brown-black, dirty bronze and golden brown, serif type, and a
+static pixel texture behind the pages (`lib/ui/theme.dart`,
+`lib/ui/backdrop.dart`).
 
 ---
 
@@ -86,7 +92,7 @@ sessions.
 3. **Run in the background**: synthesis runs in two background isolates
    (`lib/noise/synth_worker.dart`). Slider drags are throttled and only the
    latest request is computed.
-4. **Multi**: the left loop is 2²⁰ samples (≈21.8 s) and the right one is
+4. **Stereo**: the left loop is 2²⁰ samples (≈21.8 s) and the right one is
    15·2¹⁶ (≈20.5 s). The pair only lines up again after about 5.5 minutes.
 5. **Playback in Kotlin** (`android/app/src/main/kotlin/com/example/pshhhhh/`):
    - `NoiseEngine.kt` plays the loop on an `AudioTrack` in power-saving mode
@@ -98,8 +104,9 @@ sessions.
 
 `lib/ui/pixel_field.dart` keeps a coarse grid of values (at most 160 cells
 across) taken from the playing loop. Each frame lays fresh noise over a
-random band of rows. `shaders/spill.frag` colours the grid: golden-brown
-monochrome for low values, a flowing cosine "thin-film" rainbow for high ones.
+random band of rows. `shaders/spill.frag` colours the grid: brass
+monochrome for low values, the chosen cosine palette (a + b·cos(2π(c·t + d)),
+see `SpillPalette` in `lib/ui/spill.dart`) flowing over the high ones.
 It runs at no more than 30 fps, only while the tab is shown, the app is in
 the foreground and noise is playing.
 

@@ -36,7 +36,7 @@ void main() {
     final (c, _) = await fakeController();
     files = FakeFiles();
     await tester.pumpWidget(MaterialApp(
-      theme: flatTheme(Brightness.light),
+      theme: darkAcademiaTheme(),
       home: Scaffold(body: FilesPage(c, files: files)),
     ));
     return c;

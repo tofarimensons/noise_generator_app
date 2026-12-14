@@ -27,7 +27,7 @@ Future<(AppController, FakeEngine)> pumpApp(WidgetTester tester) async {
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
   final (c, engine) = await fakeController();
-  await tester.pumpWidget(MaterialApp(theme: flatTheme(Brightness.light), home: HomePage(c)));
+  await tester.pumpWidget(MaterialApp(theme: darkAcademiaTheme(), home: HomePage(c)));
   await tester.pump();
   return (c, engine);
 }

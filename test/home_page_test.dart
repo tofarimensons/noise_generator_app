@@ -4,17 +4,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'fakes/app.dart';
 
 void main() {
-  testWidgets('three tabs in order, opening on Sound', (tester) async {
+  testWidgets('four tabs in order, opening on Sound', (tester) async {
     await pumpApp(tester);
     final labels = tester.widgetList<NavigationDestination>(find.byType(NavigationDestination)).map((d) => d.label);
-    expect(labels, ['Sound', 'Visualise', 'Files']);
+    expect(labels, ['Sound', 'Visualise', 'Files', 'Settings']);
     expect(find.byKey(const Key('play')), findsOneWidget);
     await finish(tester);
   });
 
   testWidgets('tabs keep their state', (tester) async {
     await pumpApp(tester);
-    await tester.drag(find.byKey(const PageStorageKey('sound')), const Offset(0, -300));
+    tester.view.physicalSize = const Size(1080, 1500); // short screen: Sound scrolls
+    await tester.pump();
+    await tester.drag(find.byKey(const Key('play')), const Offset(0, -300)); // not on a band slider
     await tester.pumpAndSettle();
     final offset = tester.state<ScrollableState>(find.byType(Scrollable).first).position.pixels;
     expect(offset, greaterThan(0));
@@ -23,6 +25,24 @@ void main() {
     await tester.tap(find.text('Sound'));
     await tester.pumpAndSettle();
     expect(tester.state<ScrollableState>(find.byType(Scrollable).first).position.pixels, offset);
+    await finish(tester);
+  });
+
+  testWidgets('the visualiser fills the screen above the tab bar', (tester) async {
+    tester.view.padding = const FakeViewPadding(top: 72); // status bar
+    await pumpApp(tester);
+    await tester.tap(find.text('Visualise'));
+    await tester.pumpAndSettle();
+    final pic = tester.getRect(find.byKey(const Key('visualiser')));
+    final divider = tester.getRect(find.byType(Divider).last);
+    expect(pic.top, 0, reason: 'runs under the status bar');
+    expect(pic.left, 0);
+    expect(pic.width, tester.view.physicalSize.width / tester.view.devicePixelRatio);
+    expect(pic.bottom, divider.top);
+    // The other tabs keep clear of the status bar.
+    await tester.tap(find.text('Sound'));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(find.byKey(const Key('play'))).dy, greaterThan(24));
     await finish(tester);
   });
 

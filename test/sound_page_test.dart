@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pshhhhh/noise/algorithm.dart';
+import 'package:pshhhhh/noise/bands.dart';
 
 import 'fakes/app.dart';
 
@@ -8,17 +8,26 @@ void main() {
   testWidgets('controls in order from top to bottom', (tester) async {
     await pumpApp(tester);
     double y(String key) => tester.getTopLeft(find.byKey(Key(key))).dy;
-    final order = ['play', 'band-1', 'frequency', 'window', 'algorithm'];
+    final order = ['play', 'band-1', 'window'];
     for (var i = 1; i < order.length; i++) {
       expect(y(order[i]), greaterThan(y(order[i - 1])), reason: order[i]);
     }
-    expect(y('multi'), closeTo(y('algorithm'), 40));
-    await tester.scrollUntilVisible(find.text('Saved noises'), 200);
-    expect(tester.getTopLeft(find.text('Saved noises')).dy, greaterThan(y('algorithm')));
+    await tester.scrollUntilVisible(find.text('SAVED NOISES'), 200);
+    expect(tester.getTopLeft(find.text('SAVED NOISES')).dy, greaterThan(y('window')));
     // Sliders 1–8 from left to right.
     for (var i = 2; i <= 8; i++) {
       expect(tester.getCenter(find.byKey(Key('band-$i'))).dx, greaterThan(tester.getCenter(find.byKey(Key('band-${i - 1}'))).dx));
     }
+    // Algorithm and stereo live in Settings now.
+    expect(find.byKey(const Key('algorithm')), findsNothing);
+    expect(find.byKey(const Key('multi')), findsNothing);
+    await finish(tester);
+  });
+
+  testWidgets('no numbers, units or percents', (tester) async {
+    await pumpApp(tester);
+    expect(find.textContaining(RegExp(r'\d|%|Hz|oct')), findsNothing);
+    expect(find.text('Frequency window'), findsOneWidget);
     await finish(tester);
   });
 
@@ -40,41 +49,22 @@ void main() {
     await tester.drag(find.byKey(const Key('band-4')), const Offset(0, 400));
     await tester.pumpAndSettle();
     expect(c.settings.levels[3], 0);
-    expect(find.text('0%'), findsOneWidget);
     await finish(tester);
   });
 
-  testWidgets('band labels follow the window', (tester) async {
+  testWidgets('one slider with two thumbs sets the window', (tester) async {
     final (c, _) = await pumpApp(tester);
-    c.setSettings(c.settings.copyWith(centerHz: 1000, windowOct: 8));
+    final slider = find.byKey(const Key('window'));
+    expect(tester.widget<RangeSlider>(slider).values, const RangeValues(0, 1));
+    // Drag the low thumb (at the left end) towards the middle.
+    final rect = tester.getRect(slider);
+    await tester.dragFrom(Offset(rect.left + 24, rect.center.dy), Offset(rect.width * 0.4, 0));
     await tester.pumpAndSettle();
-    expect(tester.widget<Text>(find.byKey(const Key('band-label-1'))).data, '63–125\nHz');
-    expect(tester.widget<Text>(find.byKey(const Key('band-label-8'))).data, '8–16\nkHz');
-    expect(find.text('8.0 oct'), findsOneWidget);
-    await finish(tester);
-  });
-
-  testWidgets('algorithm dropdown lists all six and changes the sound', (tester) async {
-    final (c, _) = await pumpApp(tester);
-    await tester.tap(find.byKey(const Key('algorithm')));
-    await tester.pumpAndSettle();
-    for (final a in NoiseAlgorithm.values) {
-      expect(find.text(a.label), findsWidgets);
-    }
-    await tester.tap(find.text('Perlin').last);
-    await tester.pumpAndSettle();
-    expect(c.settings.algorithm, NoiseAlgorithm.perlin);
-    await finish(tester);
-  });
-
-  testWidgets('Multi checkbox', (tester) async {
-    final (c, _) = await pumpApp(tester);
-    await tester.tap(find.byKey(const Key('multi')));
-    await tester.pump();
-    expect(c.settings.multi, isTrue);
-    await tester.tap(find.byKey(const Key('multi')));
-    await tester.pump();
-    expect(c.settings.multi, isFalse);
+    expect(c.settings.windowOct, lessThan(9));
+    final (lo, hi) = windowToSlider(c.settings);
+    expect(lo, greaterThan(0.2));
+    expect(hi, closeTo(1, 1e-6), reason: 'high thumb stays');
+    expect(tester.widget<RangeSlider>(slider).values.start, closeTo(lo, 1e-9));
     await finish(tester);
   });
 }
